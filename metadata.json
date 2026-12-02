@@ -1,0 +1,6 @@
+{
+  "name": "ETS SEMASSA & Fils — Tarifs Boutique",
+  "description": "Gestionnaire de catalogue et grille de prix multi-appareils pour boutique en FCFA avec synchronisation cloud.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

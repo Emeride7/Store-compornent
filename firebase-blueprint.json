@@ -1,0 +1,319 @@
+{
+  "entities": {
+    "BoutiqueMember": {
+      "title": "BoutiqueMember",
+      "description": "Compte Google autorisé à accéder à la boutique avec rôle admin ou lecteur",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Adresse email Google en minuscules"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "reader"],
+          "description": "Rôle attribué : admin (tous droits) ou reader (lecture seule)"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 60,
+          "description": "Libellé de la session ou du poste"
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur ayant ajouté cet accès"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de modification"
+        }
+      },
+      "required": ["email", "role", "label", "addedBy", "createdAt", "updatedAt"]
+    },
+    "ShopSession": {
+      "title": "ShopSession",
+      "description": "Session nommée de la boutique (user en lecture seule ou admin avec tous droits)",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Nom de la session (ex: Caisse 1, Patron)"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "admin"],
+          "description": "Type de session : user (lecture seule) ou admin (tous droits)"
+        },
+        "hasPin": {
+          "type": "boolean",
+          "description": "Indique si un code PIN protège le basculement vers cette session"
+        },
+        "shopId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifiant de la boutique (main)"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur créateur"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de modification"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "hasPin",
+        "shopId",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SessionSecret": {
+      "title": "SessionSecret",
+      "description": "Empreinte SHA-256 du code PIN d'une session, isolée pour les administrateurs",
+      "type": "object",
+      "properties": {
+        "pinHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "Empreinte SHA-256 hexadécimale du code PIN"
+        },
+        "shopId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifiant de la boutique (main)"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur créateur"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de modification"
+        }
+      },
+      "required": ["pinHash", "shopId", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Catégorie d'articles de la boutique",
+      "type": "object",
+      "properties": {
+        "nom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Nom de la catégorie"
+        },
+        "shopId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifiant de la boutique (main)"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur créateur"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de modification"
+        }
+      },
+      "required": ["nom", "shopId", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "Article vendu en boutique avec prix d'achat et prix de vente en FCFA",
+      "type": "object",
+      "properties": {
+        "designation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nom ou désignation de l'article"
+        },
+        "categorieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifiant de la catégorie associée"
+        },
+        "prixAchat": {
+          "type": "number",
+          "description": "Prix d'achat en FCFA (>= 0)"
+        },
+        "prixVente": {
+          "type": "number",
+          "description": "Prix de vente en FCFA (>= 0)"
+        },
+        "unite": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30,
+          "description": "Unité ou conditionnement (ex: Pièce, Carton)"
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Note tarifaire optionnelle"
+        },
+        "shopId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifiant de la boutique (main)"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur créateur"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de modification"
+        }
+      },
+      "required": [
+        "designation",
+        "categorieId",
+        "prixAchat",
+        "prixVente",
+        "unite",
+        "notes",
+        "shopId",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Paramètres d'affichage de la boutique",
+      "type": "object",
+      "properties": {
+        "shopName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nom de la boutique"
+        },
+        "shopId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifiant de la boutique (main)"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID de l'administrateur créateur"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de création"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Horodatage serveur de modification"
+        }
+      },
+      "required": ["shopName", "shopId", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/boutique_members/{memberId}": {
+      "schema": { "$ref": "#/entities/BoutiqueMember" },
+      "description": "Comptes Google autorisés (admin ou reader) pour accéder au catalogue partagé"
+    },
+    "/shops/{shopId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ShopSession" },
+      "description": "Sessions nommées user ou admin de la boutique"
+    },
+    "/shops/{shopId}/session_secrets/{sessionId}": {
+      "schema": { "$ref": "#/entities/SessionSecret" },
+      "description": "Empreintes PIN isolées pour les administrateurs"
+    },
+    "/shops/{shopId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Catégories d'articles de la boutique"
+    },
+    "/shops/{shopId}/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Articles et tarifs de la boutique"
+    },
+    "/shops/{shopId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Paramètres de la boutique"
+    }
+  }
+}

@@ -1,0 +1,96 @@
+/**
+ * Security Rules Specification Verification (RBAC Dirty Dozen Test Cases)
+ * Designed for @firebase/rules-unit-testing against firestore.rules.
+ */
+export const dirtyDozenCases = [
+  {
+    name: '1. Unauthenticated read is denied',
+    auth: null,
+    operation: 'get',
+    path: 'shops/main/articles/a1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '2. Email spoofing with email_verified=false is denied',
+    auth: { uid: 'u1', token: { email: 'edjivoessoun@gmail.com', email_verified: false } },
+    operation: 'create',
+    path: 'shops/main/categories/c1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '3. Unauthorized stranger email is denied',
+    auth: { uid: 'stranger', token: { email: 'stranger@gmail.com', email_verified: true } },
+    operation: 'list',
+    path: 'shops/main/articles',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '4. Reader creating an article is denied',
+    auth: { uid: 'r1', token: { email: 'vendeur@gmail.com', email_verified: true } },
+    operation: 'create',
+    path: 'shops/main/articles/a1',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '5. Reader updating an article price is denied',
+    auth: { uid: 'r1', token: { email: 'vendeur@gmail.com', email_verified: true } },
+    operation: 'update',
+    path: 'shops/main/articles/a1',
+    payload: { prixVente: 9999 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '6. Reader self-promoting to admin is denied',
+    auth: { uid: 'r1', token: { email: 'vendeur@gmail.com', email_verified: true } },
+    operation: 'update',
+    path: 'boutique_members/vendeur_gmail_com',
+    payload: { role: 'admin' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '7. Reader listing boutique_members PII is denied',
+    auth: { uid: 'r1', token: { email: 'vendeur@gmail.com', email_verified: true } },
+    operation: 'list',
+    path: 'boutique_members',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '8. Shadow field injection by admin is denied',
+    auth: { uid: 'a1', token: { email: 'edjivoessoun@gmail.com', email_verified: true } },
+    operation: 'create',
+    path: 'shops/main/categories/c1',
+    payload: { nom: 'Boissons', shopId: 'main', createdBy: 'a1', ghost: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '9. Orphaned article referencing missing category is denied',
+    auth: { uid: 'a1', token: { email: 'edjivoessoun@gmail.com', email_verified: true } },
+    operation: 'create',
+    path: 'shops/main/articles/a1',
+    payload: { categorieId: 'missing-cat', shopId: 'main', createdBy: 'a1' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '10. ID poisoning with invalid characters is denied',
+    auth: { uid: 'a1', token: { email: 'edjivoessoun@gmail.com', email_verified: true } },
+    operation: 'create',
+    path: 'shops/main/categories/cat$bad',
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '11. Negative price is denied',
+    auth: { uid: 'a1', token: { email: 'edjivoessoun@gmail.com', email_verified: true } },
+    operation: 'create',
+    path: 'shops/main/articles/a1',
+    payload: { prixAchat: -50, prixVente: 100 },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    name: '12. Immutable createdBy/createdAt update is denied',
+    auth: { uid: 'a1', token: { email: 'edjivoessoun@gmail.com', email_verified: true } },
+    operation: 'update',
+    path: 'shops/main/categories/c1',
+    payload: { nom: 'Boissons', createdBy: 'other' },
+    expected: 'PERMISSION_DENIED',
+  },
+];
